@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Kolli Prem – RTL Design and Verification</title>
+<meta name="claude:search" content="Portfolio of Kolli Prem, an entry-level RTL design and verification engineer, styled as a simulation waveform viewer. A live scrolling waveform hero, a signal sidebar that goes high for the section you are reading, interactive demos for every project (packet encoder, traffic light controller, FIFO buffer, voting machine), project modules, skills, timeline, papers and contact. Dark theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f14;--pn:#111821;--ln:#1f2a38;--ink:#e4ecf5;--mu:#8091a6;--cy:#3fd9e8;--am:#ffb454;--mg:#ff6ac1;--gr:#7ee787;
+--hd:"Space Grotesk","Segoe UI",system-ui,sans-serif;--mo:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.9,.2,1);
+box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 var(--hd);overflow-x:hidden;background-image:linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:80px 100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--am);outline-offset:3px}
+.mo{font-family:var(--mo)}.mu{color:var(--mu)}
+/* top bar */
+.bar{position:fixed;z-index:30;top:0;left:0;right:0;padding-top:env(safe-area-inset-top,0px);background:rgba(11,15,20,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+.bar div{display:flex;align-items:center;gap:14px;height:48px;padding:0 18px;font:13px var(--mo);color:var(--mu)}
+.dots i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#26334a;margin-right:6px}
+.bar b{color:var(--ink);font-weight:500}.bar .sp{flex:1}
+.run{font:500 13px var(--mo);color:#06231a;background:var(--gr);border:0;border-radius:6px;padding:7px 14px;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s}
+.run:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(126,231,135,.35)}
+@media (max-width:640px){.bar .dots,.bar .hide{display:none}}
+
+
+
+/* layout */
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);padding-top:calc(48px + env(safe-area-inset-top,0px))}
+aside{position:sticky;top:calc(48px + env(safe-area-inset-top,0px));height:calc(100vh - 48px);padding:26px 14px;border-right:1px solid var(--ln);background:rgba(17,24,33,.6);font:13.5px var(--mo)}
+aside h4{margin:0 8px 14px;font:500 12px var(--mo);color:var(--mu);text-transform:none}
+aside a{display:flex;align-items:center;gap:10px;text-decoration:none;padding:9px 10px;border-radius:7px;color:var(--mu);transition:background .3s,color .3s}
+aside a:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+aside a i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.5;transition:all .4s}
+aside a em{margin-left:auto;font-style:normal;opacity:.7}
+aside a.on{color:var(--ink);background:rgba(255,255,255,.06)}aside a.on i{opacity:1;box-shadow:0 0 12px var(--c)}aside a.on em{color:var(--gr);opacity:1}
+@media (max-width:860px){.app{grid-template-columns:1fr}aside{height:auto;top:calc(48px + env(safe-area-inset-top,0px));z-index:20;display:flex;gap:2px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--ln);background:rgba(11,15,20,.92)}aside h4,aside em{display:none}aside a{white-space:nowrap}}
+main{padding:0 clamp(18px,5vw,64px);min-width:0}
+section{padding:90px 0 20px}
+.hero{padding-top:70px}
+h1{font:700 clamp(3.2rem,11vw,8rem)/.95 var(--hd);letter-spacing:-.045em;margin:12px 0 18px}
+.role{font:500 clamp(1rem,2.4vw,1.5rem) var(--mo);color:var(--cy);margin:0 0 20px;min-height:1.6em}
+.role u{text-decoration:none;color:var(--am)}.role i{display:inline-block;width:9px;height:1.05em;margin-left:2px;background:var(--cy);vertical-align:-.15em;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.lede{max-width:58ch;color:var(--mu);margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:8px;text-decoration:none;font:500 14px var(--mo);border:1px solid var(--ln);background:var(--pn);transition:transform .4s var(--ease),border-color .3s,box-shadow .3s}
+.btn:hover{transform:translateY(-3px);border-color:var(--cy);box-shadow:0 10px 30px rgba(63,217,232,.18)}
+.btn.m{background:var(--cy);color:#04222a;border-color:var(--cy)}
+.wv{margin-top:48px;border:1px solid var(--ln);border-radius:12px;background:var(--pn);overflow:hidden}
+.wv canvas{display:block;width:100%;height:230px}
+.wv p{margin:0;padding:9px 16px;border-top:1px solid var(--ln);font:12.5px var(--mo);color:var(--mu)}
+/* headings */
+.tr{display:block;height:22px;margin-bottom:12px}.tr svg{display:block;width:100%;height:100%}
+.tr path{fill:none;stroke:var(--c,var(--cy));stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s var(--ease)}
+.in .tr path{stroke-dashoffset:0}
+h2{font:700 clamp(2rem,5vw,3.2rem)/1.05 var(--hd);letter-spacing:-.03em;margin:0 0 10px}
+.cm{font:13.5px var(--mo);color:var(--mu);margin:0 0 30px}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+.pass{display:grid;gap:10px;margin-top:30px;font:14.5px var(--mo)}
+.pass div{padding:13px 18px;border:1px solid var(--ln);border-radius:9px;background:var(--pn);display:flex;gap:16px;flex-wrap:wrap}
+.pass b{color:var(--gr);font-weight:700}.pass span{color:var(--mu)}
+/* modules */
+.mod{border:1px solid var(--ln);border-radius:14px;background:var(--pn);margin:0 0 20px;overflow:hidden;transition:border-color .4s,transform .5s var(--ease)}
+.mod:hover{border-color:#2f4259;transform:translateY(-3px)}
+.mod>h3{margin:0;padding:14px 22px;border-bottom:1px solid var(--ln);font:500 14px var(--mo);color:var(--mu);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.mod>h3 b{color:var(--ink);font-weight:500}.mod>h3 .k{color:var(--mg)}
+.mb{padding:22px}
+.mb ul{margin:0 0 16px;padding-left:1.1em;color:var(--mu)}.mb li{margin:0 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips span{font:12.5px var(--mo);padding:3px 11px;border-radius:6px;background:rgba(63,217,232,.1);color:var(--cy);border:1px solid rgba(63,217,232,.22)}
+.tag{color:var(--am);font:12.5px var(--mo);border:1px solid var(--am);border-radius:99px;padding:0 10px}
+/* demo */
+.demo{margin-top:22px;border:1px dashed #2f4259;border-radius:12px;padding:20px;background:rgba(0,0,0,.25)}
+.demo h4{margin:0 0 4px;font:700 1.05rem var(--hd)}.demo>p{margin:0 0 16px;font:12.5px var(--mo);color:var(--mu)}
+.f{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:20px}
+.f label{display:grid;gap:5px;font:12.5px var(--mo);color:var(--mu)}
+.f select,.f input{font:14px var(--mo);color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:7px;padding:9px 12px;min-width:120px}
+.f input{min-width:200px}
+.fsm{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.fsm span{font:500 13px var(--mo);padding:8px 14px;border-radius:8px;border:1px solid var(--ln);color:var(--mu);transition:all .45s var(--ease)}
+.fsm span.on{color:#04222a;background:var(--cy);border-color:var(--cy);box-shadow:0 0 26px rgba(63,217,232,.55);transform:translateY(-3px)}
+.fsm span.dn{border-color:var(--mg);color:var(--mg)}
+.st{display:flex;gap:6px;flex-wrap:wrap;min-height:46px;margin-bottom:10px}
+.st b{font:500 14px var(--mo);padding:10px 14px;border-radius:8px;border:1px solid var(--gr);color:var(--gr);background:rgba(126,231,135,.08);animation:pop .5s var(--ease)}
+.st b.h{border-color:var(--am);color:var(--am);background:rgba(255,180,84,.08)}.st b.p{border-color:var(--mg);color:var(--mg);background:rgba(255,106,193,.08)}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(10px)}}
+.log{font:13px var(--mo);color:var(--mu);min-height:1.5em}
+.mb2{font:500 13px var(--mo);color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:7px;padding:9px 14px;cursor:pointer;transition:transform .3s var(--ease),border-color .3s,color .3s}
+.mb2:hover:not(:disabled){transform:translateY(-2px);border-color:var(--cy)}.mb2.on{border-color:var(--am);color:var(--am)}.mb2:disabled{opacity:.4;cursor:not-allowed}
+.lamps{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 18px}
+.sgl{display:grid;gap:9px;justify-items:center;padding:12px 16px;border:1px solid var(--ln);border-radius:12px;background:#080b10}
+.sgl b{font:400 12px var(--mo);color:var(--mu)}
+.lp{width:26px;height:26px;border-radius:50%;background:#1a222e;transition:background .4s,box-shadow .4s}
+.lp.r.on{background:#ff4d5e;box-shadow:0 0 22px #ff4d5e}.lp.y.on{background:#ffd23d;box-shadow:0 0 22px #ffd23d}.lp.g.on{background:#3df08a;box-shadow:0 0 22px #3df08a}.lp.b.on{background:#4da3ff;box-shadow:0 0 22px #4da3ff;animation:bl .6s steps(1) infinite}
+.ff{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 14px}
+@media (max-width:640px){.ff{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ff div{border:1px solid var(--ln);border-radius:8px;padding:10px 0 6px;text-align:center;font:500 13px var(--mo);color:var(--mu);transition:all .45s var(--ease)}
+.ff div.f{border-color:var(--gr);color:var(--gr);background:rgba(126,231,135,.08);transform:translateY(-3px)}
+.ff small{display:block;font-size:11px;margin-top:6px;min-height:1.3em;color:var(--cy)}
+.cand{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.cc{border:1px solid var(--ln);border-radius:12px;padding:14px;display:grid;gap:10px;transition:border-color .4s,box-shadow .4s}
+.cc.win{border-color:var(--gr);box-shadow:0 0 26px rgba(126,231,135,.25)}
+.cc h5{margin:0;font:500 13px var(--mo);color:var(--mu)}
+.bits{display:flex;gap:4px}.bits i{width:14px;height:14px;border-radius:3px;background:#1a222e;transition:background .3s,box-shadow .3s}.bits i.on{background:var(--cy);box-shadow:0 0 10px var(--cy)}
+.cn{font:700 1.9rem/1 var(--hd)}
+.vb{height:6px;border-radius:3px;background:#1a222e;overflow:hidden}.vb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mg));transition:width .8s var(--ease)}
+/* skills + timeline */
+.tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.tk .mod{margin:0}
+.tl{position:relative;margin:0;padding:0 0 0 34px;list-style:none}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--ln)}
+.tl li{position:relative;margin:0 0 30px}
+.tl li::before{content:"";position:absolute;left:-33px;top:6px;width:18px;height:18px;border:2px solid var(--cy);border-radius:3px;background:var(--bg);box-shadow:0 0 18px rgba(63,217,232,.5)}
+.tl time{font:13px var(--mo);color:var(--am)}.tl h3{font:700 1.3rem var(--hd);margin:3px 0 4px}.tl p{margin:0;color:var(--mu);max-width:64ch}
+.ev{display:grid;grid-template-columns:130px 1fr;gap:6px 24px;padding:20px 0;border-top:1px solid var(--ln)}
+.ev:last-child{border-bottom:1px solid var(--ln)}
+.ev time{font:13px var(--mo);color:var(--am)}.ev h3{font:700 1.25rem var(--hd);margin:0 0 3px}.ev p{margin:0;color:var(--mu)}
+@media (max-width:640px){.ev{grid-template-columns:1fr}}
+.term{border:1px solid var(--ln);border-radius:14px;background:var(--pn);padding:28px;font-family:var(--mo)}
+.term p{margin:0 0 8px;color:var(--mu);font-size:14px}.term p b{color:var(--gr);font-weight:500}
+.mail{display:inline-block;margin:10px 0 24px;font:700 clamp(1.15rem,4.4vw,2.4rem) var(--hd);text-decoration:none;overflow-wrap:anywhere;background:linear-gradient(90deg,var(--cy),var(--mg)) 0 100%/0 3px no-repeat;transition:background-size .6s var(--ease)}.mail:hover{background-size:100% 3px}
+footer{padding:50px 0 60px;font:13px var(--mo);color:var(--mu)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.tr path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<header class="bar"><div><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span><b>kolli_prem_tb</b> – simulation</span><span class="sp"></span><span class="hide" id="clk">t = 0 ns</span><button class="run" id="run" type="button">Run again</button></div></header>
+
+<div class="app">
+<aside aria-label="Signals"><h4>/kolli_prem_tb</h4>
+  <a href="#about" style="--c:var(--cy)"><i></i>about<em>0</em></a>
+  <a href="#projects" style="--c:var(--am)"><i></i>projects<em>0</em></a>
+  <a href="#skills" style="--c:var(--mg)"><i></i>skills<em>0</em></a>
+  <a href="#training" style="--c:var(--gr)"><i></i>training<em>0</em></a>
+  <a href="#papers" style="--c:var(--cy)"><i></i>papers<em>0</em></a>
+  <a href="#contact" style="--c:var(--am)"><i></i>contact<em>0</em></a>
+</aside>
+<main>
+<section class="hero" id="top">
+  <p class="mo mu" style="margin:0;font-size:13.5px">// open to entry-level RTL and VLSI design roles</p>
+  <h1>Kolli Prem</h1>
+  <p class="role">role = “<u id="tp"></u>”<i></i></p>
+  <p class="lede">I design digital hardware in Verilog and prove it works. FSMs, FIFOs, encoders and the testbenches behind them. Training in SoC design and verification at KT Semicon.</p>
+  <div class="cta"><a class="btn m" href="#projects">View projects</a><a class="btn" href="#contact">Contact</a></div>
+  <div class="wv"><canvas id="wv" aria-label="Live scrolling waveform with clock, reset, state and data signals" role="img"></canvas><p>Live waveform of the clock, reset, state and data signals.</p></div>
+</section>
+
+<section id="about"><span class="tr" style="--c:var(--cy)"></span><h2 class="rv">About</h2><p class="cm rv">// what the testbench found</p>
+  <p class="rv" style="max-width:62ch;font-size:1.15rem;margin:0">I’m an Electronics and Communication Engineering graduate with a background in digital electronics, Verilog HDL and RTL design. I model designs at dataflow and behavioral level, then simulate them in Xilinx Vivado, ModelSim and QuestaSim.</p>
+  <div class="pass">
+    <div class="rv"><b>PASS</b>verilog_projects = 4</div>
+    <div class="rv" style="--d:.08s"><b>PASS</b>eda_tools = 3<span>Vivado, ModelSim, QuestaSim</span></div>
+    <div class="rv" style="--d:.16s"><b>PASS</b>papers = 2<span>IEEE AISP 2025, IJRPR</span></div>
+    <div class="rv" style="--d:.24s"><b>PASS</b>graduated = 2026<span>B.Tech, ECE</span></div>
+  </div>
+</section>
+
+<section id="projects"><span class="tr" style="--c:var(--am)"></span><h2 class="rv">Projects</h2><p class="cm rv">// designed in Verilog, checked in simulation</p>
+  <article class="mod rv"><h3><span><span class="k">module</span> <b>packet_encoder</b>;</span><span class="tag">in progress</span></h3>
+    <div class="mb"><ul><li>FSM-based encoder that builds a packet from a destination address, payload size and payload data.</li><li>Adding parity-based error checking.</li><li>Verifying function with a testbench.</li></ul>
+    <div class="chips"><span>Verilog HDL</span><span>RTL design</span><span>FSM</span><span>Testbench</span></div>
+    <div class="demo"><h4>Try it: packet encoder sketch</h4><p>Simplified illustration of the packet format (header, payload, parity). Not my exact RTL.</p>
+      <div class="f"><label>destination<select id="da"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select></label>
+      <label>payload bytes (hex)<input id="pl" value="A5 3C 7E" maxlength="23" autocomplete="off" spellcheck="false"></label>
+      <button class="run" id="send" type="button">Send packet</button></div>
+      <div class="fsm" id="fs"><span>IDLE</span><span>HEADER</span><span>PAYLOAD</span><span>PARITY</span><span>DONE</span></div>
+      <div class="st" id="sb" aria-live="polite"></div><div class="log" id="lg">Press send to clock a packet through the FSM.</div></div></div></article>
+  <article class="mod rv"><h3><span><span class="k">module</span> <b>traffic_light_ctrl</b>;</span><span class="tag">IEEE AISP 2025</span></h3>
+    <div class="mb"><ul><li>FSM-based controller for a junction.</li><li>Priority order for emergency, pedestrian and vehicle traffic.</li><li>Simulated in Xilinx Vivado.</li></ul><div class="chips"><span>Verilog HDL</span><span>FSM</span><span>Vivado</span></div>
+    <div class="demo" id="td"><h4>Try it: traffic light controller sketch</h4><p>Simplified illustration of the priority order: emergency first, then pedestrian, then vehicle. Not my exact RTL.</p>
+      <div class="lamps"><div class="sgl"><b>vehicle</b><i class="lp r" data-l="vr"></i><i class="lp y" data-l="vy"></i><i class="lp g" data-l="vg"></i></div><div class="sgl"><b>pedestrian</b><i class="lp r" data-l="pr"></i><i class="lp g" data-l="pg"></i></div><div class="sgl"><b>emergency</b><i class="lp b" data-l="e"></i></div></div>
+      <div class="f"><button class="mb2" id="tpb" type="button">Pedestrian button</button><button class="mb2" id="teb" type="button">Emergency vehicle: off</button></div>
+      <div class="fsm" id="tf"><span>VEHICLE_GREEN</span><span>VEHICLE_YELLOW</span><span>PEDESTRIAN</span><span>EMERGENCY</span></div><div class="log" id="tlg" aria-live="polite"></div></div></div></article>
+  <article class="mod rv"><h3><span><span class="k">module</span> <b>fifo_buffer</b>;</span></h3>
+    <div class="mb"><ul><li>Read and write operations.</li><li>Read and write pointers with empty and full flags.</li><li>Testbench verifies the buffer’s behaviour.</li></ul><div class="chips"><span>Verilog HDL</span><span>Testbench</span></div>
+    <div class="demo"><h4>Try it: FIFO buffer sketch</h4><p>An 8-deep FIFO with read and write pointers and empty and full flags. Simplified, not my exact RTL.</p>
+      <div class="f"><label>write data (hex)<input id="fd" value="A5" maxlength="2" autocomplete="off" spellcheck="false" style="min-width:90px"></label><button class="mb2" id="fw" type="button">Write</button><button class="mb2" id="fr" type="button">Read</button><button class="mb2" id="fx" type="button">Reset</button></div>
+      <div class="ff" id="ff"></div><div class="fsm" id="fg"><span>EMPTY</span><span>FULL</span></div><div class="log" id="fl" aria-live="polite"></div></div></div></article>
+  <article class="mod rv"><h3><span><span class="k">module</span> <b>digital_voting_machine</b>;</span></h3>
+    <div class="mb"><ul><li>8-bit vote-counting system.</li><li>Separate voting and result-display modes.</li><li>Simulated to verify votes and results.</li></ul><div class="chips"><span>Verilog HDL</span><span>Simulation</span></div>
+    <div class="demo"><h4>Try it: voting machine sketch</h4><p>An 8-bit counter per candidate, with a voting mode and a result-display mode. Simplified, not my exact RTL.</p>
+      <div class="f"><button class="mb2 on" id="vm1" type="button">Voting mode</button><button class="mb2" id="vm2" type="button">Result mode</button><button class="mb2" id="vb" type="button">Burst: +50 votes</button><button class="mb2" id="vx" type="button">Reset</button></div>
+      <div class="cand" id="cd"></div><div class="log" id="vl" aria-live="polite"></div></div></div></article>
+</section>
+
+<section id="skills"><span class="tr" style="--c:var(--mg)"></span><h2 class="rv">Skills</h2><p class="cm rv">// signal hierarchy</p>
+  <div class="tk">
+    <div class="mod rv"><h3><b>Language</b></h3><div class="mb"><div class="chips"><span>Verilog HDL</span></div></div></div>
+    <div class="mod rv" style="--d:.08s"><h3><b>Digital design</b></h3><div class="mb"><div class="chips"><span>Digital electronics</span><span>Combinational logic</span><span>Sequential logic</span><span>FSM design</span></div></div></div>
+    <div class="mod rv"><h3><b>Verilog concepts</b></h3><div class="mb"><div class="chips"><span>Dataflow modeling</span><span>Behavioral modeling</span><span>Blocking assignments</span><span>Non-blocking assignments</span></div></div></div>
+    <div class="mod rv" style="--d:.08s"><h3><b>Verification</b></h3><div class="mb"><div class="chips"><span>Testbench development</span><span>RTL simulation</span><span>Functional verification</span></div></div></div>
+    <div class="mod rv"><h3><b>EDA tools</b></h3><div class="mb"><div class="chips"><span>Xilinx Vivado</span><span>ModelSim</span><span>QuestaSim</span></div></div></div>
+  </div>
+</section>
+
+<section id="training"><span class="tr" style="--c:var(--gr)"></span><h2 class="rv">Training and education</h2><p class="cm rv">// clock edges so far</p>
+  <ol class="tl">
+    <li class="rv"><time>July 2026 – January 2027 (expected)</time><h3>SoC design and verification training, KT Semicon</h3><p>Digital electronics and Verilog HDL: dataflow and behavioral modeling, blocking and non-blocking assignments, FSM design, testbench development.</p></li>
+    <li class="rv"><time>2022 – 2026</time><h3>B.Tech, Electronics and Communication Engineering</h3><p>TKR College of Engineering and Technology, Hyderabad. CGPA 7.0.</p></li>
+  </ol>
+</section>
+
+<section id="papers"><span class="tr" style="--c:var(--cy)"></span><h2 class="rv">Papers and activities</h2><p class="cm rv">// event log</p>
+  <div class="ev rv"><time>presented</time><div><h3>IEEE AISP 2025</h3><p>Technical paper on traffic light controller design.</p></div></div>
+  <div class="ev rv"><time>published</time><div><h3>IJRPR</h3><p>Research paper on a smart yoga mat built with IoT and embedded systems.</p></div></div>
+  <div class="ev rv"><time>coordinator</time><div><h3>TKR Hack Conquest 1.0</h3><p>Served as student coordinator.</p></div></div>
+</section>
+
+<section id="contact"><span class="tr" style="--c:var(--am)"></span><h2 class="rv">Contact</h2><p class="cm rv">// end of simulation</p>
+  <div class="term rv"><p><b>$</b> looking_for --role “RTL design” --or “VLSI design” --level entry</p>
+    <a class="mail" href="mailto:kolliprem1410@gmail.com">kolliprem1410@gmail.com</a>
+    <div class="cta"><a class="btn m" href="tel:+916305842319">+91 63058 42319</a><a class="btn" href="https://www.linkedin.com/in/premkolli10" target="_blank" rel="noopener">LinkedIn</a></div></div>
+  <footer>Kolli Prem · Hyderabad, Telangana</footer>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+/* heading traces */
+$$('.tr').forEach(function(el){var d='M0 18',x=0;for(var i=0;i<30;i++){d+=' V4 H'+(x+10)+' V18 H'+(x+20);x+=20}el.innerHTML='<svg viewBox="0 0 600 22" preserveAspectRatio="none"><path pathLength="1" d="'+d+'"/></svg>'});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+$$('.rv,section').forEach(function(e){io.observe(e)});
+/* typed role */
+var W2=['RTL design engineer','Verilog developer','FSM designer','verification enthusiast'],T=$('#tp'),wi=0,ci=0,dl=false;
+if(rm)T.textContent=W2[0];else(function k(){var w=W2[wi];ci+=dl?-1:1;T.textContent=w.slice(0,ci);var d=dl?30:70;if(!dl&&ci===w.length){dl=true;d=1500}else if(dl&&ci===0){dl=false;wi=(wi+1)%W2.length;d=350}setTimeout(k,d)})();
+/* waveform canvas */
+var cv=$('#wv'),x=cv.getContext('2d'),W,H,t=0,vis=true,S=['IDLE','HEADER','PAYLOAD','PARITY','DONE'],R=[['clk','#3fd9e8'],['rst_n','#ffb454'],['state','#ff6ac1'],['data','#7ee787']],lx=78;
+function size(){var D=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);if(rm)draw()}
+function draw(){x.clearRect(0,0,W,H);var rh=H/4,X,i;x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.05)';x.beginPath();for(X=-(t%60);X<W;X+=60){x.moveTo(X,0);x.lineTo(X,H)}x.stroke();
+ R.forEach(function(r,i){var y0=i*rh+rh*.24,y1=i*rh+rh*.76,m=(y0+y1)/2;x.strokeStyle=r[1];x.lineWidth=2;x.beginPath();
+  if(i<2){for(X=lx;X<=W;X+=2){var hi=i===0?((X+t)%48)<24:(X+t)>420,y=hi?y0:y1;X===lx?x.moveTo(X,y):x.lineTo(X,y)}x.stroke()}
+  else{var s=Math.floor((lx+t-130)/130);for(var k=s;k<s+W/130+3;k++){var sx=k*130-t,ex=sx+130;if(k<0)continue;x.beginPath();x.moveTo(sx+8,y0);x.lineTo(ex-8,y0);x.lineTo(ex,m);x.lineTo(ex-8,y1);x.lineTo(sx+8,y1);x.lineTo(sx,m);x.closePath();x.stroke();
+   x.fillStyle=r[1];x.font='500 12px JetBrains Mono, monospace';x.fillText(i===2?S[k%5]:'0x'+(((k*167+91)%256)+256).toString(16).slice(1).toUpperCase(),sx+16,m+4)}}});
+ x.fillStyle='#111821';x.fillRect(0,0,lx,H);R.forEach(function(r,i){x.fillStyle=r[1];x.font='500 12.5px JetBrains Mono, monospace';x.fillText(r[0],14,i*rh+rh/2+4)});
+ x.strokeStyle='#1f2a38';x.lineWidth=1;x.beginPath();x.moveTo(lx,0);x.lineTo(lx,H);x.stroke()}
+size();addEventListener('resize',size);new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(cv);
+var rn=$('#clk');
+if(rm){t=520;draw()}else(function l(){if(vis&&!document.hidden){t+=1.3;draw();rn.textContent='t = '+Math.round(t*4)+' ns'}requestAnimationFrame(l)})();
+$('#run').addEventListener('click',function(){t=0});
+/* packet demo */
+var fs=$$('#fs span'),sb=$('#sb'),lg=$('#lg'),tm;
+function hx(n){return('0'+(n&255).toString(16)).slice(-2).toUpperCase()}
+function setS(i,dn){fs.forEach(function(s,j){s.classList.toggle('on',j===i&&!dn);s.classList.toggle('dn',j<i||dn)})}
+$('#send').addEventListener('click',function(){clearInterval(tm);sb.innerHTML='';setS(-1);
+ var raw=$('#pl').value.trim().split(/[\s,]+/).filter(Boolean);
+ if(!raw.length||raw.length>6||!raw.every(function(b){return/^[0-9a-f]{1,2}$/i.test(b)})){lg.textContent='Enter 1 to 6 hex bytes, for example A5 3C 7E.';return}
+ var p=raw.map(function(b){return parseInt(b,16)}),h=(+$('#da').value<<6)|p.length,par=p.reduce(function(a,b){return a^b},h),
+ ev=[[0,null,'IDLE: start asserted'],[1,h,'HEADER: address '+$('#da').value+', size '+p.length]].concat(p.map(function(b,i){return[2,b,'PAYLOAD: byte '+(i+1)+' of '+p.length]})).concat([[3,par,'PARITY: XOR of all bytes'],[4,null,'DONE: packet sent, parity 0x'+hx(par)]]),n=0;
+ (function go(){var e=ev[n];setS(e[0],e[0]===4);if(e[1]!==null){var b=document.createElement('b');b.textContent='0x'+hx(e[1]);b.className=e[0]===1?'h':e[0]===3?'p':'';sb.appendChild(b)}lg.textContent='clk '+(n+1)+' · '+e[2];n++;if(n>=ev.length)clearInterval(tm)})();
+ tm=setInterval(function(){if(n>=ev.length){clearInterval(tm);return}var e=ev[n];setS(e[0],e[0]===4);if(e[1]!==null){var b=document.createElement('b');b.textContent='0x'+hx(e[1]);b.className=e[0]===1?'h':e[0]===3?'p':'';sb.appendChild(b)}lg.textContent='clk '+(n+1)+' · '+e[2];n++},rm?0:750)});
+/* traffic demo */
+(function(){var d=$('#td'),L={},fsm=$$('#tf span'),log=$('#tlg'),pb=$('#tpb'),eb=$('#teb'),s='VG',dw=0,ped=false,em=false,n=0,vis=false,N=['VG','VY','PED','EM'],M={VG:'VEHICLE_GREEN',VY:'VEHICLE_YELLOW',PED:'PEDESTRIAN',EM:'EMERGENCY'};
+ $$('[data-l]',d).forEach(function(e){L[e.dataset.l]=e});
+ function render(m){var on={vr:s==='PED'||s==='EM',vy:s==='VY',vg:s==='VG',pr:s!=='PED',pg:s==='PED',e:s==='EM'};for(var k in L)L[k].classList.toggle('on',!!on[k]);
+  fsm.forEach(function(x,i){x.classList.toggle('on',N[i]===s)});pb.classList.toggle('on',ped);eb.classList.toggle('on',em);log.textContent='tick '+n+' · '+M[s]+(m?' · '+m:'')}
+ function tick(){n++;var m='';
+  if(em){if(s!=='EM'){s='EM';dw=0}m='emergency has priority'}
+  else if(s==='EM'){s='VG';dw=0;m='emergency cleared'}
+  else if(s==='VG'){dw++;if(ped){if(dw>=3){s='VY';dw=0;m='serving pedestrian request'}else m='pedestrian waiting'}}
+  else if(s==='VY'){s='PED';dw=0}
+  else{dw++;if(dw>=3){s='VG';dw=0;ped=false;m='pedestrian crossing done'}}
+  render(m)}
+ pb.addEventListener('click',function(){ped=true;render('pedestrian request latched')});
+ eb.addEventListener('click',function(){em=!em;eb.textContent='Emergency vehicle: '+(em?'on':'off');render(em?'emergency input high':'emergency input low')});
+ new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(d);
+ setInterval(function(){if(vis&&!document.hidden)tick()},1000);render('waiting for requests')})();
+/* fifo demo */
+(function(){var ffe=$('#ff'),fg=$$('#fg span'),lg=$('#fl'),mem=[],wp=0,rp=0,c=0,out=null,sl=[];
+ for(var i=0;i<8;i++){var e=document.createElement('div');e.innerHTML='<span>--</span><small></small>';ffe.appendChild(e);sl.push(e)}
+ function h2(v){return('0'+v.toString(16)).slice(-2).toUpperCase()}
+ function draw(m){sl.forEach(function(e,i){var f=mem[i]!=null,p=[];e.classList.toggle('f',f);e.firstChild.textContent=f?'0x'+h2(mem[i]):'--';if(i===wp)p.push('wr');if(i===rp)p.push('rd');e.lastChild.textContent=p.join(' ')});
+  fg[0].classList.toggle('on',c===0);fg[1].classList.toggle('on',c===8);lg.textContent=m+' · count '+c+(out!==null?' · dout 0x'+h2(out):'')}
+ $('#fw').addEventListener('click',function(){var t=$('#fd').value.trim();if(!/^[0-9a-f]{1,2}$/i.test(t)){draw('enter one hex byte, for example A5');return}
+  if(c===8){draw('write ignored: FIFO is full');return}var v=parseInt(t,16);mem[wp]=v;wp=(wp+1)%8;c++;draw('wrote 0x'+h2(v))});
+ $('#fr').addEventListener('click',function(){if(c===0){draw('read ignored: FIFO is empty');return}out=mem[rp];mem[rp]=null;rp=(rp+1)%8;c--;draw('read 0x'+h2(out))});
+ $('#fx').addEventListener('click',function(){mem=[];wp=rp=c=0;out=null;draw('reset: pointers cleared')});draw('FIFO is empty, write a byte')})();
+/* voting demo */
+(function(){var cd=$('#cd'),v=[0,0,0,0],md=0,ls=0,cs=[],lg=$('#vl');
+ ['A','B','C','D'].forEach(function(n,i){var c=document.createElement('div');c.className='cc';c.innerHTML='<h5>Candidate '+n+'</h5><div class=bits><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=cn>0</div><button class=mb2 type=button>Vote '+n+'</button><div class=vb><i></i></div>';cd.appendChild(c);cs.push(c);$('button',c).addEventListener('click',function(){add(i,1)})});
+ function add(i,k){var o=v[i];v[i]=(o+k)&255;ls=i;draw(o+k>255?'8-bit counter wrapped around to '+v[i]:(k>1?k+' votes':'vote')+' recorded for candidate '+'ABCD'[i])}
+ function win(){var mx=Math.max.apply(null,v),w=[];v.forEach(function(x,i){if(x===mx)w.push('candidate '+'ABCD'[i])});return w.length>1?'tie between '+w.join(' and '):w[0]+' leads'}
+ function draw(m){var mx=Math.max.apply(null,v);cs.forEach(function(c,i){$$('.bits i',c).forEach(function(b,j){b.classList.toggle('on',!!((v[i]>>(7-j))&1))});$('.cn',c).textContent=v[i];$('.vb i',c).style.width=md&&mx?(v[i]/mx*100)+'%':'0';c.classList.toggle('win',!!md&&mx>0&&v[i]===mx);$('button',c).disabled=!!md});
+  $('#vb').disabled=!!md;$('#vm1').classList.toggle('on',!md);$('#vm2').classList.toggle('on',!!md);
+  lg.textContent=md?(mx?'RESULT mode: '+win()+' with '+mx+' votes. Voting is locked.':'RESULT mode: no votes yet.'):(m||'VOTING mode: press a candidate button to cast a vote.')}
+ $('#vm1').addEventListener('click',function(){md=0;draw()});$('#vm2').addEventListener('click',function(){md=1;draw()});
+ $('#vb').addEventListener('click',function(){add(ls,50)});$('#vx').addEventListener('click',function(){v=[0,0,0,0];ls=0;md=0;draw('reset: all counters cleared')});draw()})();
+/* scroll spy */
+var L=$$('aside a'),ss=L.map(function(a){return $(a.getAttribute('href'))});
+function sp(){var c=-1;ss.forEach(function(s,i){if(s.getBoundingClientRect().top<innerHeight*.4)c=i});L.forEach(function(a,i){a.classList.toggle('on',i===c);$('em',a).textContent=i===c?'1':'0'})}
+addEventListener('scroll',sp,{passive:true});sp();
+})();
+</script>
+</body>
+</html>
